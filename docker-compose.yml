@@ -1,0 +1,58 @@
+services:
+  node1:
+    build:
+      context: ./src/SolidarityGrid
+      dockerfile: Dockerfile
+    container_name: solidarity-node1
+    hostname: node1
+    environment:
+      - NODE_ID=node1
+      - NODE_ADDRESS=http://node1:8080
+      - PORT=8080
+      - ASPNETCORE_ENVIRONMENT=Development
+      - SIMULATE_FAILURES=true
+      - ASPNETCORE_URLS=http://*:8080
+    ports:
+      - "8081:8080"
+    networks:
+      - solidarity-network
+
+  node2:
+    build:
+      context: ./src/SolidarityGrid
+      dockerfile: Dockerfile
+    container_name: solidarity-node2
+    hostname: node2
+    environment:
+      - NODE_ID=node2
+      - NODE_ADDRESS=http://node2:8080
+      - PORT=8080
+      - ASPNETCORE_ENVIRONMENT=Development
+      - SIMULATE_FAILURES=true
+      - ASPNETCORE_URLS=http://*:8080
+    ports:
+      - "8082:8080"
+    networks:
+      - solidarity-network
+
+  node3:
+    build:
+      context: ./src/SolidarityGrid
+      dockerfile: Dockerfile
+    container_name: solidarity-node3
+    hostname: node3
+    environment:
+      - NODE_ID=node3
+      - NODE_ADDRESS=http://node3:8080
+      - PORT=8080
+      - ASPNETCORE_ENVIRONMENT=Development
+      - SIMULATE_FAILURES=true
+      - ASPNETCORE_URLS=http://*:8080
+    ports:
+      - "8083:8080"
+    networks:
+      - solidarity-network
+
+networks:
+  solidarity-network:
+    driver: bridge
