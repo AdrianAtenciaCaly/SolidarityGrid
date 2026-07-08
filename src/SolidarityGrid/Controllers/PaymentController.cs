@@ -12,10 +12,7 @@ namespace SolidarityGrid.Controllers
         private readonly NodeRegistry _nodeRegistry;
         private readonly ILogger<PaymentController> _logger;
 
-        public PaymentController(
-            PaymentProcessor processor,
-            NodeRegistry nodeRegistry,
-            ILogger<PaymentController> logger)
+        public PaymentController(PaymentProcessor processor,NodeRegistry nodeRegistry,ILogger<PaymentController> logger)
         {
             _processor = processor;
             _nodeRegistry = nodeRegistry;
@@ -25,7 +22,7 @@ namespace SolidarityGrid.Controllers
         [HttpPost("pay")]
         public async Task<ActionResult<PaymentRequest>> ProcessPayment([FromBody] PaymentRequest request)
         {
-            _logger.LogInformation($"📨 Received payment request: {request.TransactionId}");
+            _logger.LogInformation($"Received payment request: {request.TransactionId}");
 
             var result = await _processor.ProcessPaymentAsync(request);
 
@@ -35,7 +32,7 @@ namespace SolidarityGrid.Controllers
         [HttpPost("recover")]
         public async Task<ActionResult<PaymentRequest>> RecoverTransaction([FromBody] RecoveryRequest request)
         {
-            _logger.LogInformation($"📨 Received recovery request for: {request.TransactionId}");
+            _logger.LogInformation($"Received recovery request for: {request.TransactionId}");
 
             var result = await _processor.RecoverTransactionAsync(request.TransactionId);
 

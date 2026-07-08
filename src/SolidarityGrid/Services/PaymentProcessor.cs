@@ -12,17 +12,13 @@ namespace SolidarityGrid.Services
         private readonly Random _random = new();
         private static readonly ConcurrentDictionary<string, object> _processingLocks = new();
 
-        public PaymentProcessor(
-            ILogger<PaymentProcessor> logger,
-            NodeRegistry nodeRegistry,
-            IHttpClientFactory httpClientFactory)
+        public PaymentProcessor(ILogger<PaymentProcessor> logger, NodeRegistry nodeRegistry,IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _nodeRegistry = nodeRegistry;
             _httpClient = httpClientFactory.CreateClient();
             _httpClient.Timeout = TimeSpan.FromSeconds(10);
-            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ??
-                      $"node-{Guid.NewGuid():N}".Substring(0, 8);
+            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ?? $"node-{Guid.NewGuid():N}".Substring(0, 8);
         }
 
         public async Task<PaymentRequest> ProcessPaymentAsync(PaymentRequest payment)
@@ -32,9 +28,6 @@ namespace SolidarityGrid.Services
 
             _logger.LogInformation($"Procesando TX {txId}");
 
-            // ============================================
-            // 1. VERIFICAR SI YA ESTÁ COMPLETADA
-            // ============================================
             var existing = _nodeRegistry.GetTransaction(txId);
             if (existing != null && existing.Status == PaymentStatus.Completed)
             {
@@ -42,9 +35,6 @@ namespace SolidarityGrid.Services
                 return existing;
             }
 
-            // ============================================
-            // 2. REGISTRAR TRANSACCIÓN (SI NO EXISTE)
-            // ============================================
             if (existing == null)
             {
                 var newPayment = new PaymentRequest
@@ -61,14 +51,10 @@ namespace SolidarityGrid.Services
                 payment = newPayment;
             }
 
-            // ============================================
-            // 3. USAR LOCK POR TRANSACTION ID
-            // ============================================
             var lockObject = _processingLocks.GetOrAdd(txId, new object());
 
             lock (lockObject)
             {
-                // Verificar nuevamente si ya está completada
                 var currentCheck = _nodeRegistry.GetTransaction(txId);
                 if (currentCheck != null && currentCheck.Status == PaymentStatus.Completed)
                 {
@@ -76,20 +62,17 @@ namespace SolidarityGrid.Services
                     return Task.FromResult(currentCheck).Result;
                 }
 
-                // Verificar quién tiene el lock
                 var current = _nodeRegistry.GetTransaction(txId);
                 if (current != null && !string.IsNullOrEmpty(current.ProcessingNode))
                 {
                     if (current.ProcessingNode != _nodeId)
                     {
                         _logger.LogWarning($"TX {txId} bloqueada por {current.ProcessingNode}");
-                        // Esperar y devolver el estado actual
                         return Task.FromResult(current).Result;
                     }
                 }
                 else
                 {
-                    // Intentar obtener el lock
                     if (!_nodeRegistry.TryLockTransaction(txId, _nodeId))
                     {
                         _logger.LogWarning($"No se pudo obtener lock para TX {txId}");
@@ -100,9 +83,6 @@ namespace SolidarityGrid.Services
                 }
             }
 
-            // ============================================
-            // 4. PROCESAR TRANSACCIÓN
-            // ============================================
             _logger.LogInformation($"Procesando TX {txId} en {_nodeId}");
 
             try
@@ -110,7 +90,6 @@ namespace SolidarityGrid.Services
                 int processingTime = _random.Next(5000, 8000);
                 _logger.LogInformation($"TX {txId} tomará {processingTime / 1000}s");
 
-                // Procesar en pasos para mejor observabilidad
                 int steps = 5;
                 int stepTime = processingTime / steps;
                 for (int i = 1; i <= steps; i++)
@@ -119,14 +98,12 @@ namespace SolidarityGrid.Services
                     _logger.LogDebug($"   Paso {i}/{steps} para TX {txId}");
                 }
 
-                // COMPLETAR
                 payment.Status = PaymentStatus.Completed;
                 payment.CompletedAt = DateTime.UtcNow;
                 payment.ProcessingNode = _nodeId;
 
                 _logger.LogInformation($"TX {txId} COMPLETADA en {_nodeId}");
 
-                // Limpiar el lock después de completar
                 _processingLocks.TryRemove(txId, out _);
 
                 return payment;

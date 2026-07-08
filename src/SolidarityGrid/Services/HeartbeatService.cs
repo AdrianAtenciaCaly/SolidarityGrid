@@ -1,5 +1,4 @@
 ﻿using SolidarityGrid.Models;
-using System.Collections.Concurrent;
 
 namespace SolidarityGrid.Services
 {
@@ -12,22 +11,18 @@ namespace SolidarityGrid.Services
         private readonly TimeSpan _heartbeatInterval = TimeSpan.FromSeconds(3);
         private readonly TimeSpan _failureTimeout = TimeSpan.FromSeconds(10);
 
-        public HeartbeatService(
-            ILogger<HeartbeatService> logger,
-            NodeRegistry nodeRegistry,
-            IHttpClientFactory httpClientFactory)
+        public HeartbeatService(ILogger<HeartbeatService> logger, NodeRegistry nodeRegistry,IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _nodeRegistry = nodeRegistry;
             _httpClient = httpClientFactory.CreateClient();
             _httpClient.Timeout = TimeSpan.FromSeconds(5);
-            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ??
-                      $"node-{Guid.NewGuid():N}".Substring(0, 8);
+            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ?? $"node-{Guid.NewGuid():N}".Substring(0, 8);
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _logger.LogInformation($"❤️ Heartbeat service iniciado en {_nodeId}");
+            _logger.LogInformation($"Heartbeat service iniciado en {_nodeId}");
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -113,8 +108,7 @@ namespace SolidarityGrid.Services
 
         private async Task SyncWithActivePeers()
         {
-            var nodes = _nodeRegistry.GetAllNodes()
-                .Where(n => n.Id != _nodeId && n.IsActive && !n.IsFailed);
+            var nodes = _nodeRegistry.GetAllNodes().Where(n => n.Id != _nodeId && n.IsActive && !n.IsFailed);
 
             foreach (var node in nodes)
             {
@@ -140,9 +134,8 @@ namespace SolidarityGrid.Services
             var pendingTx = _nodeRegistry.GetPendingTransactionsForNode(failedNodeId);
 
             if (pendingTx.Any())
-            {
                 _logger.LogInformation($"Reasignando {pendingTx.Count} transacción(es) del nodo fallido");
-            }
+            
 
             foreach (var txId in pendingTx)
             {

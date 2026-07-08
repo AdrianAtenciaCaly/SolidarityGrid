@@ -16,12 +16,10 @@ namespace SolidarityGrid.Services
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient();
-            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ??
-                      $"node-{Guid.NewGuid():N}".Substring(0, 8);
-            _nodeAddress = Environment.GetEnvironmentVariable("NODE_ADDRESS") ??
-                           $"http://{_nodeId}:8080";
+            _nodeId = Environment.GetEnvironmentVariable("NODE_ID") ??  $"node-{Guid.NewGuid():N}".Substring(0, 8);
+            _nodeAddress = Environment.GetEnvironmentVariable("NODE_ADDRESS") ??  $"http://{_nodeId}:8080";
 
-            _logger.LogInformation($"🚀 Inicializando NodeRegistry para {_nodeId}");
+            _logger.LogInformation($"Inicializando NodeRegistry para {_nodeId}");
 
             RegisterNode(_nodeId);
             RegisterAllNodes();
@@ -48,10 +46,10 @@ namespace SolidarityGrid.Services
                     LastHeartbeat = DateTime.UtcNow,
                     Address = node.Value
                 });
-                _logger.LogInformation($"✅ Nodo {node.Key} registrado en {node.Value}");
+                _logger.LogInformation($"Nodo {node.Key} registrado en {node.Value}");
             }
 
-            _logger.LogInformation($"📊 Total nodos en cluster: {_nodes.Count}");
+            _logger.LogInformation($"Total nodos en cluster: {_nodes.Count}");
         }
 
         public void RegisterNode(string nodeId)
@@ -64,7 +62,7 @@ namespace SolidarityGrid.Services
                 LastHeartbeat = DateTime.UtcNow,
                 Address = _nodeAddress
             });
-            _logger.LogInformation($"✅ Nodo {nodeId} registrado en {_nodeAddress}");
+            _logger.LogInformation($"Nodo {nodeId} registrado en {_nodeAddress}");
         }
 
         public void UpdateHeartbeat(string nodeId)
@@ -74,7 +72,7 @@ namespace SolidarityGrid.Services
                 node.LastHeartbeat = DateTime.UtcNow;
                 node.IsFailed = false;
                 node.IsActive = true;
-                _logger.LogDebug($"💓 Heartbeat actualizado para {nodeId}");
+                _logger.LogDebug($"Heartbeat actualizado para {nodeId}");
             }
         }
 
@@ -84,7 +82,7 @@ namespace SolidarityGrid.Services
             {
                 node.IsFailed = true;
                 node.IsActive = false;
-                _logger.LogWarning($"⚠️ Nodo {nodeId} marcado como FALLIDO");
+                _logger.LogWarning($"Nodo {nodeId} marcado como FALLIDO");
             }
         }
 
@@ -105,11 +103,11 @@ namespace SolidarityGrid.Services
             if (!_transactions.ContainsKey(payment.TransactionId))
             {
                 _transactions.TryAdd(payment.TransactionId, payment);
-                _logger.LogInformation($"💰 Transacción {payment.TransactionId} registrada");
+                _logger.LogInformation($"Transacción {payment.TransactionId} registrada");
             }
             else
             {
-                _logger.LogDebug($"📝 Transacción {payment.TransactionId} ya registrada");
+                _logger.LogDebug($"Transacción {payment.TransactionId} ya registrada");
             }
         }
 
@@ -176,6 +174,7 @@ namespace SolidarityGrid.Services
             _logger.LogDebug($"TX {transactionId} creada y bloqueada por {nodeId}");
             return true;
         }
+
         public List<string> GetPendingTransactionsForNode(string nodeId)
         {
             return _transactions.Values

@@ -1,6 +1,5 @@
 ﻿namespace SolidarityGrid.Models
 {
-
     public class PaymentRequest
     {
         public string TransactionId { get; set; } = Guid.NewGuid().ToString();
