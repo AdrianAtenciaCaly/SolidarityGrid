@@ -35,7 +35,7 @@ namespace SolidarityGrid.Services
                 {
                     // 1. Actualizar mi propio heartbeat
                     _nodeRegistry.UpdateHeartbeat(_nodeId);
-                    _logger.LogDebug($"💓 Heartbeat enviado desde {_nodeId}");
+                    _logger.LogDebug($"Heartbeat enviado desde {_nodeId}");
 
                     // 2. Verificar salud de otros nodos
                     await CheckPeerHealth();
@@ -45,7 +45,7 @@ namespace SolidarityGrid.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, $"❌ Error en heartbeat service: {ex.Message}");
+                    _logger.LogError(ex, $"Error en heartbeat service: {ex.Message}");
                 }
 
                 await Task.Delay(_heartbeatInterval, stoppingToken);
@@ -64,7 +64,7 @@ namespace SolidarityGrid.Services
                 // Si el nodo está marcado como inactivo, intentamos reactivarlo
                 if (!node.IsActive || node.IsFailed)
                 {
-                    _logger.LogInformation($"🔄 Intentando reactivar nodo {node.Id}");
+                    _logger.LogInformation($"Intentando reactivar nodo {node.Id}");
                     try
                     {
                         var response = await _httpClient.GetAsync($"{node.Address}/health");
@@ -73,7 +73,7 @@ namespace SolidarityGrid.Services
                             node.IsActive = true;
                             node.IsFailed = false;
                             node.LastHeartbeat = DateTime.UtcNow;
-                            _logger.LogInformation($"✅ Nodo {node.Id} reactivado");
+                            _logger.LogInformation($"Nodo {node.Id} reactivado");
                         }
                     }
                     catch
@@ -86,7 +86,7 @@ namespace SolidarityGrid.Services
                 // Verificar si el heartbeat ha expirado
                 if (lastHeartbeat.HasValue && (now - lastHeartbeat.Value) > _failureTimeout)
                 {
-                    _logger.LogWarning($"⚠️ Nodo {node.Id} NO RESPONDE! Último heartbeat: {lastHeartbeat.Value}");
+                    _logger.LogWarning($"Nodo {node.Id} NO RESPONDE! Último heartbeat: {lastHeartbeat.Value}");
 
                     // Verificar si realmente está caído haciendo una petición HTTP
                     try
@@ -96,7 +96,7 @@ namespace SolidarityGrid.Services
                         {
                             // Si responde, actualizar heartbeat
                             _nodeRegistry.UpdateHeartbeat(node.Id);
-                            _logger.LogInformation($"✅ Nodo {node.Id} responde, heartbeat actualizado");
+                            _logger.LogInformation($"Nodo {node.Id} responde, heartbeat actualizado");
                             continue;
                         }
                     }
@@ -124,29 +124,29 @@ namespace SolidarityGrid.Services
                     if (response.IsSuccessStatusCode)
                     {
                         _nodeRegistry.UpdateHeartbeat(node.Id);
-                        _logger.LogDebug($"🔄 Sincronizado con {node.Id}");
+                        _logger.LogDebug($"Sincronizado con {node.Id}");
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogDebug($"⚠️ No se pudo sincronizar con {node.Id}: {ex.Message}");
+                    _logger.LogDebug($"No se pudo sincronizar con {node.Id}: {ex.Message}");
                 }
             }
         }
 
         private async Task HandleNodeFailure(string failedNodeId)
         {
-            _logger.LogInformation($"🔄 Manejando fallo del nodo {failedNodeId}");
+            _logger.LogInformation($"Manejando fallo del nodo {failedNodeId}");
             var pendingTx = _nodeRegistry.GetPendingTransactionsForNode(failedNodeId);
 
             if (pendingTx.Any())
             {
-                _logger.LogInformation($"📋 Reasignando {pendingTx.Count} transacción(es) del nodo fallido");
+                _logger.LogInformation($"Reasignando {pendingTx.Count} transacción(es) del nodo fallido");
             }
 
             foreach (var txId in pendingTx)
             {
-                _logger.LogInformation($"📋 Reasignando transacción {txId} del nodo fallido");
+                _logger.LogInformation($"Reasignando transacción {txId} del nodo fallido");
 
                 var payment = _nodeRegistry.GetTransaction(txId);
                 if (payment != null && payment.Status != PaymentStatus.Completed)
@@ -155,7 +155,7 @@ namespace SolidarityGrid.Services
                     payment.ProcessingNode = _nodeId;
                     payment.Status = PaymentStatus.Processing;
                     payment.StartedAt = DateTime.UtcNow;
-                    _logger.LogInformation($"🔄 Transacción {txId} reasignada a {_nodeId}");
+                    _logger.LogInformation($"Transacción {txId} reasignada a {_nodeId}");
 
                     try
                     {
@@ -164,11 +164,11 @@ namespace SolidarityGrid.Services
                         await Task.Delay(processingTime);
                         payment.Status = PaymentStatus.Completed;
                         payment.CompletedAt = DateTime.UtcNow;
-                        _logger.LogInformation($"✅ TX {txId} RECUPERADA exitosamente en {_nodeId}");
+                        _logger.LogInformation($"TX {txId} RECUPERADA exitosamente en {_nodeId}");
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, $"❌ Falló recuperación de TX {txId} en {_nodeId}");
+                        _logger.LogError(ex, $"Falló recuperación de TX {txId} en {_nodeId}");
                         payment.Status = PaymentStatus.Failed;
                     }
                 }

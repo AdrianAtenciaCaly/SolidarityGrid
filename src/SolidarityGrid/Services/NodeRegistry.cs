@@ -133,7 +133,7 @@ namespace SolidarityGrid.Services
                     // Si el nodo actual ya tiene el lock, permitir
                     if (tx.ProcessingNode == nodeId)
                     {
-                        _logger.LogDebug($"🔓 TX {transactionId} ya tiene lock de {nodeId}");
+                        _logger.LogDebug($"TX {transactionId} ya tiene lock de {nodeId}");
                         return true;
                     }
 
@@ -143,7 +143,7 @@ namespace SolidarityGrid.Services
                         tx.ProcessingNode = nodeId;
                         tx.Status = PaymentStatus.Processing;
                         tx.StartedAt = DateTime.UtcNow;
-                        _logger.LogDebug($"🔒 TX {transactionId} bloqueada por {nodeId}");
+                        _logger.LogDebug($"TX {transactionId} bloqueada por {nodeId}");
                         return true;
                     }
 
@@ -151,7 +151,7 @@ namespace SolidarityGrid.Services
                     var currentNode = GetNode(tx.ProcessingNode);
                     if (currentNode != null && currentNode.IsFailed)
                     {
-                        _logger.LogWarning($"⚠️ Nodo {tx.ProcessingNode} está fallido, reasignando TX {transactionId} a {nodeId}");
+                        _logger.LogWarning($"Nodo {tx.ProcessingNode} está fallido, reasignando TX {transactionId} a {nodeId}");
                         tx.ProcessingNode = nodeId;
                         tx.Status = PaymentStatus.Processing;
                         tx.StartedAt = DateTime.UtcNow;
@@ -159,7 +159,7 @@ namespace SolidarityGrid.Services
                     }
 
                     // El lock está ocupado por otro nodo activo
-                    _logger.LogDebug($"🔒 TX {transactionId} bloqueada por {tx.ProcessingNode}");
+                    _logger.LogDebug($"TX {transactionId} bloqueada por {tx.ProcessingNode}");
                     return false;
                 }
             }
@@ -173,7 +173,7 @@ namespace SolidarityGrid.Services
                 StartedAt = DateTime.UtcNow
             };
             _transactions.TryAdd(transactionId, newTx);
-            _logger.LogDebug($"🔒 TX {transactionId} creada y bloqueada por {nodeId}");
+            _logger.LogDebug($"TX {transactionId} creada y bloqueada por {nodeId}");
             return true;
         }
         public List<string> GetPendingTransactionsForNode(string nodeId)

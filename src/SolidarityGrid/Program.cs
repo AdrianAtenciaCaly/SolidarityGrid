@@ -50,7 +50,7 @@ namespace SolidarityGrid
                          $"node-{Guid.NewGuid():N}".Substring(0, 8);
             var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 
-            app.Logger.LogInformation($"🚀 Starting SolidarityGrid node: {nodeId} on port {port}");
+            app.Logger.LogInformation($"Starting SolidarityGrid node: {nodeId} on port {port}");
 
             app.Run($"http://*:{port}");
         }
